@@ -19,7 +19,7 @@ Real-time visibility into suspicious transactions, customer risk profiles, fraud
 
 ### Required Table References
 
-After installing, bind your tables in Snowsight or via SQL.
+After installing, bind your tables via the **Permissions** tab in Snowsight. The app will prompt you to select tables for each reference.
 
 #### 1. Suspicious Transactions (Required)
 
@@ -103,48 +103,9 @@ After installing, bind your tables in Snowsight or via SQL.
 | TRANSACTION_AMOUNT | NUMBER | Transaction amount |
 | TRANSACTION_TIMESTAMP | TIMESTAMP | When transaction occurred |
 
-#### 7. ML Fraud Predictions (Optional)
-
-ML model prediction outputs for fraud scoring.
-
-### Binding References
-
-```sql
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'SUSPICIOUS_TRANSACTIONS_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.suspicious_transactions', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'CUSTOMER_RISK_SCORE_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.customer_risk_score', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'FRAUD_SUMMARY_KPIS_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.fraud_summary_kpis', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'FRAUD_ALERTS_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.fraud_alerts', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'CUSTOMER_BEHAVIOR_PROFILE_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.customer_behavior_profile', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'TRANSACTIONS_SILVER_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.transactions_silver', 'PERSISTENT', 'SELECT'));
-
-CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
-  'ML_FRAUD_PREDICTIONS_TABLE', 'ADD',
-  SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.ml_fraud_predictions', 'PERSISTENT', 'SELECT'));
-```
-
 ## Privileges
 
-| Privilege | Required | Purpose |
-|-----------|----------|---------|
-| CREATE DATABASE | Yes | Creates internal analytics schemas |
-| EXECUTE TASK | Yes | Schedules automated data refresh |
+This application does not require any account-level privileges. All views are created within the app's own schemas. Table references are bound via the Permissions tab in Snowsight.
 
 ## Data Privacy
 
