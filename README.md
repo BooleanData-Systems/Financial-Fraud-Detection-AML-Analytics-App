@@ -1,111 +1,54 @@
 # AML & Fraud Detection Command Center
 
-AI-Powered Financial Crime Detection accelerator built on Snowflake, Streamlit, and Cortex AI.
-
 ## Overview
 
-Real-time visibility into suspicious transactions, customer risk profiles, fraud alerts, and SAR monitoring — all from your existing transaction data.
+A comprehensive anti-money laundering and fraud detection command center built on Snowflake. Provides real-time visibility into suspicious transactions, customer risk profiles, fraud alerts, behavior anomaly detection, and SAR monitoring — all from your existing transaction and customer data.
 
-### Key Features
+## How It Works
 
-- **Executive Dashboard** — KPIs for total transactions, suspicious activity, fraud exposure, and high-risk customers
-- **Fraud Analysis** — Risk score distributions, severity breakdowns, top fraud reasons
-- **Customer Risk Scoring** — Risk levels (HIGH/MEDIUM/LOW), country analysis, top risky customers
-- **Real-Time Alerts** — Alert dispatch tracking, severity filtering, fraud reason distribution with donut chart
-- **Behavior Profiling** — Customer behavior baselines, anomaly detection thresholds
-- **SAR Monitoring** — Alert-to-case-to-SAR funnel, critical alert tracking, weekly trends
+This app connects directly to your existing transaction, risk scoring, and alert tables via Snowflake's secure reference binding. All analytics run inside the application's own database — no external objects are created, and no data leaves your environment.
 
-## Setup
+The app includes an **interactive column mapping step** — your tables can have any column names. The setup wizard lets you map your columns to the expected fields. Exact-match columns are auto-detected.
 
-### Required Table References
+## Features
 
-After installing, bind your tables via the **Permissions** tab in Snowsight. The app will prompt you to select tables for each reference.
+- **Executive Dashboard** — KPIs for total transactions, suspicious activity, fraud exposure, and high-risk customers with daily trend charts
+- **Fraud Analysis** — Risk score distributions, severity breakdowns, top fraud reasons with horizontal bar visualizations
+- **Customer Risk Scoring** — Risk levels (HIGH/MEDIUM/LOW), country analysis, top risky customers ranked by score
+- **Real-Time Alerts** — Alert dispatch tracking, severity filtering, fraud reason distribution, status-based filtering
+- **Behavior Profiling** — Customer behavior baselines, standard deviation analysis, anomaly detection thresholds
+- **SAR Monitoring** — Alert-to-case-to-SAR funnel visualization, critical alert tracking, weekly trends
 
-#### 1. Suspicious Transactions (Required)
+## Consumer Setup
 
-| Column | Type | Description |
-|--------|------|-------------|
-| TRANSACTION_ID | VARCHAR | Unique transaction identifier |
-| ACCOUNT_ID | VARCHAR | Account identifier |
-| CUSTOMER_ID | VARCHAR | Customer identifier |
-| TRANSACTION_AMOUNT | NUMBER | Transaction amount |
-| TRANSACTION_TYPE | VARCHAR | Type of transaction |
-| TRANSACTION_TIMESTAMP | TIMESTAMP | When transaction occurred |
-| MERCHANT_CATEGORY | VARCHAR | Merchant category code/name |
-| TRANSACTION_COUNTRY | VARCHAR | Country where transaction occurred |
-| CUSTOMER_COUNTRY | VARCHAR | Customer home country |
-| IS_CROSS_BORDER | BOOLEAN | Cross-border flag |
-| FRAUD_FLAG | BOOLEAN | Whether flagged as fraud |
-| FRAUD_REASON | VARCHAR | Reason(s) for flagging |
-| ALERT_SEVERITY | VARCHAR | CRITICAL, HIGH, or MEDIUM |
-| CREATED_AT | TIMESTAMP | Record creation time |
+1. **Install the application** from the Marketplace listing
+2. **Bind table references** — grant SELECT on your transaction, risk, alert, and behavior tables
+3. **Map your columns** — use the sidebar to map your column names to the expected fields. Exact-match columns are auto-detected.
+4. **Open the Streamlit dashboard** — analytics are immediately available
 
-#### 2. Customer Risk Scores (Required)
+No CREATE DATABASE or CREATE WAREHOUSE privileges are required. Column names do not need to match exactly — the app provides an interactive mapping step.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| CUSTOMER_ID | VARCHAR | Customer identifier |
-| FULL_NAME | VARCHAR | Customer name |
-| COUNTRY_CODE | VARCHAR | Country code |
-| TOTAL_TRANSACTIONS | NUMBER | Total transaction count |
-| SUSPICIOUS_TRANSACTIONS | NUMBER | Suspicious transaction count |
-| TOTAL_VOLUME | NUMBER | Total transaction volume |
-| MAX_TXN_AMOUNT | NUMBER | Maximum single transaction |
-| DISTINCT_COUNTRIES | NUMBER | Countries transacted in |
-| CROSS_BORDER_COUNT | NUMBER | Cross-border transactions |
-| HIGH_RISK_MERCHANT_COUNT | NUMBER | High-risk merchant transactions |
-| RISK_SCORE | NUMBER | Risk score (0-100) |
-| RISK_LEVEL | VARCHAR | HIGH, MEDIUM, or LOW |
-| LAST_UPDATED | TIMESTAMP | Last calculation time |
+## Required Data
 
-#### 3. Fraud Summary KPIs (Required)
+This app connects to **your** existing fraud/AML data via table references:
 
-| Column | Type | Description |
-|--------|------|-------------|
-| TOTAL_TRANSACTIONS | NUMBER | Total transaction count |
-| TOTAL_SUSPICIOUS_TRANSACTIONS | NUMBER | Flagged transaction count |
-| FRAUD_PERCENTAGE | NUMBER | Fraud rate percentage |
-| HIGH_RISK_CUSTOMERS | NUMBER | High-risk customer count |
-| TOTAL_SUSPICIOUS_AMOUNT | NUMBER | Total flagged amount |
+| Reference | Data Needed |
+|-----------|-------------|
+| Suspicious Transactions | Transaction records flagged as suspicious with amounts, types, merchant info, countries, fraud reasons, severities |
+| Customer Risk Scores | Customer risk profiles with scores (0-100), risk levels, transaction volumes, cross-border counts |
+| Fraud Summary KPIs | Aggregate metrics: total transactions, suspicious count, fraud percentage, high-risk customer count, total flagged amount |
+| Fraud Alerts | Alert records with severities, statuses, fraud reasons, dispatch tracking |
+| Customer Behavior Profiles | Behavior baselines: average amounts, standard deviations, common countries, active hours |
+| Transactions (Silver) | Base transaction records with identifiers, amounts, and timestamps for trend analysis |
 
-#### 4. Fraud Alerts (Required)
+Column names do not need to match any specific convention. The app's column mapping wizard handles translation between your schema and the expected analytics model.
 
-| Column | Type | Description |
-|--------|------|-------------|
-| ALERT_ID | VARCHAR | Unique alert identifier |
-| TRANSACTION_ID | VARCHAR | Linked transaction |
-| CUSTOMER_ID | VARCHAR | Linked customer |
-| ALERT_SEVERITY | VARCHAR | CRITICAL, HIGH, or MEDIUM |
-| FRAUD_REASON | VARCHAR | Reason for alert |
-| TRANSACTION_AMOUNT | NUMBER | Transaction amount |
-| ALERT_TIMESTAMP | TIMESTAMP | When alert was created |
-| ALERT_STATUS | VARCHAR | SENT, PENDING, etc. |
-| DISPATCH_ATTEMPTS | NUMBER | Number of dispatch attempts |
-| LAST_DISPATCH_TS | TIMESTAMP | Last dispatch time |
+## Data Quality
 
-#### 5. Customer Behavior Profiles (Required)
-
-| Column | Type | Description |
-|--------|------|-------------|
-| CUSTOMER_ID | VARCHAR | Customer identifier |
-| AVG_TRANSACTION_AMOUNT | NUMBER | Average transaction amount |
-| STDDEV_TRANSACTION_AMOUNT | NUMBER | Std deviation of amounts |
-| MOST_COMMON_COUNTRY | VARCHAR | Most frequent country |
-| ACTIVE_HOURS_START | NUMBER | Typical start hour |
-| ACTIVE_HOURS_END | NUMBER | Typical end hour |
-| LAST_UPDATED | TIMESTAMP | Last profile update |
-
-#### 6. Transactions Silver (Required)
-
-| Column | Type | Description |
-|--------|------|-------------|
-| TRANSACTION_ID | VARCHAR | Unique transaction identifier |
-| TRANSACTION_AMOUNT | NUMBER | Transaction amount |
-| TRANSACTION_TIMESTAMP | TIMESTAMP | When transaction occurred |
-
-## Privileges
-
-This application does not require any account-level privileges. All views are created within the app's own schemas. Table references are bound via the Permissions tab in Snowsight.
+The app handles missing or NULL data gracefully:
+- Tabs with unavailable data show informative messages rather than errors
+- Optional columns (if not mapped) disable only the relevant visualizations
+- KPI cards show "--" when metrics are not yet available
 
 ## Data Privacy
 
@@ -115,6 +58,8 @@ This application does not require any account-level privileges. All views are cr
 
 ## Version History
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | 2026-04 | Initial Marketplace release |
+- **1.0** — Initial marketplace release
+
+## Support
+
+For issues or questions, contact Boolean Data at support@booleandata.io
